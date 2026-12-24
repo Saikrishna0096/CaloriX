@@ -1,0 +1,665 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Meal Plan | CaloriX</title>
+
+    <style>
+        * { box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f4f8f4;
+            color: #26382d;
+        }
+
+        .container { max-width: 900px; margin: auto; }
+        .header { margin-bottom: 25px; }
+        h1, h2, h3 { color: #16834c; }
+
+        .card, .meal-card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.05);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .item {
+            background: #eff8f1;
+            padding: 18px;
+            border-radius: 10px;
+        }
+
+        .value {
+            display: block;
+            margin-top: 10px;
+            font-size: 22px;
+            font-weight: bold;
+            color: #16834c;
+        }
+
+        .muted { color: #718078; line-height: 1.6; }
+
+        button {
+            padding: 13px 16px;
+            border: none;
+            border-radius: 9px;
+            background: #16834c;
+            color: white;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #116b3d; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+
+        #generateButton { width: 100%; font-size: 16px; }
+
+        .ingredient {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin: 8px 0;
+            background: #f4f8f4;
+            border-radius: 8px;
+        }
+
+        .ingredient-info { line-height: 1.5; }
+        .ingredient-info strong { display: block; }
+        .ingredient-info small { color: #718078; }
+
+        .replace-btn {
+            background: #e4f4e9;
+            color: #16834c;
+            flex-shrink: 0;
+        }
+
+        .replace-btn:hover { background: #ccebd5; }
+
+        .meal-nutrition {
+            background: #eff8f1;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .instructions { color: #58675e; line-height: 1.7; }
+
+        .daily-total {
+            background: #16834c;
+            color: white;
+            padding: 22px;
+            border-radius: 12px;
+            margin-top: 20px;
+            line-height: 1.5;
+        }
+
+        .daily-total h3 { color: white; }
+
+        .disclaimer, .status {
+            font-size: 13px;
+            color: #718078;
+            line-height: 1.6;
+            margin-top: 15px;
+        }
+
+        .error {
+            background: #fff0f0;
+            color: #b42318;
+            padding: 15px;
+            border-radius: 10px;
+        }
+
+        .replacement-panel {
+            background: #f0f8f2;
+            border: 1px solid #ccebd5;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0 16px;
+        }
+
+        .replacement-option {
+            background: white;
+            border: 1px solid #dce9df;
+            border-radius: 9px;
+            padding: 13px;
+            margin: 10px 0;
+        }
+
+        .replacement-option p { margin: 6px 0; line-height: 1.5; }
+        .replacement-option button { margin-top: 8px; }
+
+        .cancel-btn {
+            background: #64756a;
+            margin-top: 8px;
+        }
+
+        @media(max-width: 550px) {
+            .grid { grid-template-columns: 1fr; }
+            .card, .meal-card { padding: 18px; }
+            .ingredient { align-items: flex-start; }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="header">
+        <h1>My CaloriX Meal Plan</h1>
+        <p class="muted">
+            Your nutrition goals and personalized AI meal plan in one place.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2>Your Daily Nutrition Targets</h2>
+        <div class="grid">
+            <div class="item">Daily Calories
+                <span class="value" id="calories">--</span>
+            </div>
+            <div class="item">Protein
+                <span class="value" id="protein">--</span>
+            </div>
+            <div class="item">Carbohydrates
+                <span class="value" id="carbs">--</span>
+            </div>
+            <div class="item">Fat
+                <span class="value" id="fat">--</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Your Food Preferences</h2>
+        <p>Food Type: <strong id="foodType">--</strong></p>
+        <p>Meals Per Day: <strong id="mealCount">--</strong></p>
+        <p>Cuisine: <strong id="cuisine">--</strong></p>
+        <p>Allergies: <strong id="allergies">--</strong></p>
+        <p>Disliked Foods: <strong id="dislikes">--</strong></p>
+    </div>
+
+    <div class="card">
+        <h2>AI Personalized Meal Plan</h2>
+        <p class="muted">
+            Generate a personalized meal plan based on your nutrition
+            targets, food preferences and dietary restrictions.
+        </p>
+        <button type="button" id="generateButton">
+            Generate My AI Meal Plan
+        </button>
+        <p class="status" id="status"></p>
+    </div>
+
+    <div id="mealPlanResult"></div>
+
+</div>
+
+<script>
+    const nutrition = JSON.parse(
+        sessionStorage.getItem("calorixNutrition") || "null"
+    );
+
+    const preferences = JSON.parse(
+        sessionStorage.getItem("calorixPreferences") || "null"
+    );
+
+    const generateButton = document.getElementById("generateButton");
+    const resultDiv = document.getElementById("mealPlanResult");
+    const statusDiv = document.getElementById("status");
+
+    let currentMealPlan = null;
+
+    if (nutrition) {
+        document.getElementById("calories").textContent =
+            nutrition.targetCalories + " kcal/day";
+        document.getElementById("protein").textContent =
+            nutrition.protein + " g/day";
+        document.getElementById("carbs").textContent =
+            nutrition.carbs + " g/day";
+        document.getElementById("fat").textContent =
+            nutrition.fat + " g/day";
+    }
+
+    if (preferences) {
+        document.getElementById("foodType").textContent =
+            preferences.foodType;
+        document.getElementById("mealCount").textContent =
+            preferences.mealCount;
+        document.getElementById("cuisine").textContent =
+            preferences.cuisine;
+        document.getElementById("allergies").textContent =
+            preferences.allergies || "None specified";
+        document.getElementById("dislikes").textContent =
+            preferences.dislikes || "None specified";
+    }
+
+    function createTextElement(tag, text, className) {
+        const element = document.createElement(tag);
+        element.textContent = text ?? "";
+        if (className) element.className = className;
+        return element;
+    }
+
+    function number(value) {
+        const parsed = Number(value);
+        return Number.isFinite(parsed) ? parsed : 0;
+    }
+
+    function calculateTotals() {
+        currentMealPlan.meals.forEach(meal => {
+            const total = {
+                calories: 0,
+                protein: 0,
+                carbs: 0,
+                fat: 0
+            };
+
+            meal.ingredients.forEach(item => {
+                total.calories += number(item.estimatedCalories);
+                total.protein += number(item.protein);
+                total.carbs += number(item.carbs);
+                total.fat += number(item.fat);
+            });
+
+            meal.nutrition = {
+                calories: Math.round(total.calories),
+                protein: Number(total.protein.toFixed(1)),
+                carbs: Number(total.carbs.toFixed(1)),
+                fat: Number(total.fat.toFixed(1))
+            };
+        });
+
+        const daily = {
+            calories: 0,
+            protein: 0,
+            carbs: 0,
+            fat: 0
+        };
+
+        currentMealPlan.meals.forEach(meal => {
+            daily.calories += meal.nutrition.calories;
+            daily.protein += meal.nutrition.protein;
+            daily.carbs += meal.nutrition.carbs;
+            daily.fat += meal.nutrition.fat;
+        });
+
+        currentMealPlan.dailyTotals = {
+            calories: Math.round(daily.calories),
+            protein: Number(daily.protein.toFixed(1)),
+            carbs: Number(daily.carbs.toFixed(1)),
+            fat: Number(daily.fat.toFixed(1))
+        };
+    }
+
+    function showReplacementOptions(panel, options, mealIndex, ingredientIndex) {
+        panel.innerHTML = "";
+
+        panel.appendChild(
+            createTextElement("strong", "Choose an alternative food")
+        );
+
+        options.forEach(option => {
+            const card = document.createElement("div");
+            card.className = "replacement-option";
+
+            card.appendChild(createTextElement("strong", option.name));
+
+            card.appendChild(createTextElement(
+                "p",
+                "Quantity: " + option.quantity
+            ));
+
+            card.appendChild(createTextElement(
+                "p",
+                "Calories: " + option.estimatedCalories + " kcal"
+            ));
+
+            card.appendChild(createTextElement(
+                "p",
+                "Protein: " + option.protein + " g | Carbs: "
+                + option.carbs + " g | Fat: " + option.fat + " g"
+            ));
+
+            const selectButton = document.createElement("button");
+            selectButton.type = "button";
+            selectButton.textContent = "Select This Food";
+
+            selectButton.addEventListener("click", () => {
+                const replacement = {
+                    name: option.name,
+                    quantity: option.quantity,
+                    estimatedCalories: number(option.estimatedCalories),
+                    protein: number(option.protein),
+                    carbs: number(option.carbs),
+                    fat: number(option.fat)
+                };
+
+                currentMealPlan.meals[mealIndex]
+                    .ingredients[ingredientIndex] = replacement;
+
+                calculateTotals();
+                displayMealPlan(currentMealPlan);
+
+                statusDiv.textContent =
+                    replacement.name + " successfully replaced the original food.";
+            });
+
+            card.appendChild(selectButton);
+            panel.appendChild(card);
+        });
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "cancel-btn";
+        cancelButton.textContent = "Close";
+
+        cancelButton.addEventListener("click", () => {
+            panel.remove();
+        });
+
+        panel.appendChild(cancelButton);
+    }
+
+    async function requestReplacement(
+        ingredient, mealIndex, ingredientIndex, panel, button
+    ) {
+        if (!preferences) {
+            alert("Food preferences are missing. Please select them first.");
+            return;
+        }
+
+        const requestData = {
+            foodName: ingredient.name,
+            quantity: ingredient.quantity,
+            estimatedCalories: number(ingredient.estimatedCalories),
+            protein: number(ingredient.protein),
+            carbs: number(ingredient.carbs),
+            fat: number(ingredient.fat),
+            foodType: preferences.foodType,
+            allergies: preferences.allergies || "",
+            dislikes: preferences.dislikes || "",
+            cuisine: preferences.cuisine || ""
+        };
+
+        button.disabled = true;
+        button.textContent = "Finding...";
+
+        panel.innerHTML = "CaloriX AI is finding suitable alternatives...";
+
+        try {
+            const response = await fetch("/api/meal-plan/replace", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(requestData)
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                throw new Error(result || "Replacement request failed.");
+            }
+
+            const cleaned = result
+                .replace(/^```(?:json)?\s*/i, "")
+                .replace(/\s*```$/, "")
+                .trim();
+
+            const data = JSON.parse(cleaned);
+
+            if (!Array.isArray(data.replacements) ||
+                data.replacements.length === 0) {
+                throw new Error("No replacement options were returned.");
+            }
+
+            showReplacementOptions(
+                panel,
+                data.replacements,
+                mealIndex,
+                ingredientIndex
+            );
+
+        } catch (error) {
+            panel.innerHTML = "";
+            panel.appendChild(createTextElement(
+                "p",
+                "Unable to find alternatives: " + error.message,
+                "error"
+            ));
+        } finally {
+            button.disabled = false;
+            button.textContent = "Replace";
+        }
+    }
+
+    function displayMealPlan(data) {
+        if (!Array.isArray(data.meals) || data.meals.length === 0) {
+            throw new Error("AI response does not contain valid meals.");
+        }
+
+        currentMealPlan = data;
+        resultDiv.innerHTML = "";
+
+        data.meals.forEach((meal, mealIndex) => {
+            const mealCard = document.createElement("div");
+            mealCard.className = "meal-card";
+
+            mealCard.appendChild(createTextElement(
+                "h3",
+                "Meal " + (meal.mealNumber || mealIndex + 1)
+                + ": " + (meal.mealName || "Meal")
+            ));
+
+            mealCard.appendChild(createTextElement("h4", "Ingredients"));
+
+            if (Array.isArray(meal.ingredients)) {
+                meal.ingredients.forEach((ingredient, ingredientIndex) => {
+                    const row = document.createElement("div");
+                    row.className = "ingredient";
+
+                    const info = document.createElement("div");
+                    info.className = "ingredient-info";
+
+                    info.appendChild(createTextElement("strong", ingredient.name));
+                    info.appendChild(createTextElement("small", ingredient.quantity));
+
+                    row.appendChild(info);
+
+                    const replaceButton = document.createElement("button");
+                    replaceButton.type = "button";
+                    replaceButton.className = "replace-btn";
+                    replaceButton.textContent = "Replace";
+
+                    row.appendChild(replaceButton);
+                    mealCard.appendChild(row);
+
+                    replaceButton.addEventListener("click", () => {
+                        const existing = mealCard.querySelector(
+                            '[data-replacement-for="' +
+                            ingredientIndex + '"]'
+                        );
+
+                        if (existing) {
+                            existing.remove();
+                            return;
+                        }
+
+                        const panel = document.createElement("div");
+                        panel.className = "replacement-panel";
+                        panel.dataset.replacementFor = ingredientIndex;
+
+                        row.insertAdjacentElement("afterend", panel);
+
+                        requestReplacement(
+                            ingredient,
+                            mealIndex,
+                            ingredientIndex,
+                            panel,
+                            replaceButton
+                        );
+                    });
+                });
+            }
+
+            if (meal.instructions) {
+                mealCard.appendChild(createTextElement(
+                    "p",
+                    "Preparation: " + meal.instructions,
+                    "instructions"
+                ));
+            }
+
+            const mealNutrition = document.createElement("div");
+            mealNutrition.className = "meal-nutrition";
+            mealNutrition.dataset.mealNutrition = mealIndex;
+            mealCard.appendChild(mealNutrition);
+
+            resultDiv.appendChild(mealCard);
+            updateMealNutrition(mealNutrition, meal);
+        });
+
+        const totals = document.createElement("div");
+        totals.className = "daily-total";
+        totals.id = "dailyTotals";
+        resultDiv.appendChild(totals);
+
+        updateDailyTotals();
+
+        resultDiv.appendChild(createTextElement(
+            "p",
+            data.disclaimer ||
+            "Nutrition values are estimates. Actual values may vary.",
+            "disclaimer"
+        ));
+    }
+
+    function updateMealNutrition(element, meal) {
+        const n = meal.nutrition || {};
+
+        element.innerHTML = "";
+        element.appendChild(createTextElement("strong", "Meal Nutrition"));
+
+        element.appendChild(createTextElement(
+            "p", "Calories: " + number(n.calories) + " kcal"
+        ));
+        element.appendChild(createTextElement(
+            "p", "Protein: " + number(n.protein) + " g"
+        ));
+        element.appendChild(createTextElement(
+            "p", "Carbohydrates: " + number(n.carbs) + " g"
+        ));
+        element.appendChild(createTextElement(
+            "p", "Fat: " + number(n.fat) + " g"
+        ));
+    }
+
+    function updateDailyTotals() {
+        const totals = currentMealPlan.dailyTotals;
+        const element = document.getElementById("dailyTotals");
+
+        if (!element || !totals) return;
+
+        element.innerHTML = "";
+        element.appendChild(createTextElement("h3", "Updated Daily Nutrition Totals"));
+
+        element.appendChild(createTextElement(
+            "p", "Calories: " + totals.calories + " kcal"
+        ));
+        element.appendChild(createTextElement(
+            "p", "Protein: " + totals.protein + " g"
+        ));
+        element.appendChild(createTextElement(
+            "p", "Carbohydrates: " + totals.carbs + " g"
+        ));
+        element.appendChild(createTextElement(
+            "p", "Fat: " + totals.fat + " g"
+        ));
+    }
+
+    generateButton.addEventListener("click", async function () {
+        if (!nutrition || !preferences) {
+            alert("Please complete your nutrition calculator and food preferences first.");
+            return;
+        }
+
+        const requestData = {
+            calories: nutrition.targetCalories,
+            protein: nutrition.protein,
+            carbs: nutrition.carbs,
+            fat: nutrition.fat,
+            foodType: preferences.foodType,
+            mealCount: preferences.mealCount,
+            allergies: preferences.allergies || "",
+            dislikes: preferences.dislikes || "",
+            cuisine: preferences.cuisine
+        };
+
+        generateButton.disabled = true;
+        generateButton.textContent = "Generating Your Meal Plan...";
+        statusDiv.textContent = "CaloriX AI is preparing your meal plan...";
+        resultDiv.innerHTML = "";
+
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 60000);
+
+        try {
+            const response = await fetch("/api/meal-plan/generate", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(requestData),
+                signal: controller.signal
+            });
+
+            const result = await response.text();
+
+            if (!response.ok) {
+                throw new Error("Server error (" + response.status + "): " + result);
+            }
+
+            const cleaned = result
+                .replace(/^```(?:json)?\s*/i, "")
+                .replace(/\s*```$/, "")
+                .trim();
+
+            const mealPlan = JSON.parse(cleaned);
+
+            displayMealPlan(mealPlan);
+            statusDiv.textContent = "Your personalized meal plan is ready!";
+
+        } catch (error) {
+            resultDiv.innerHTML = "";
+            resultDiv.appendChild(createTextElement(
+                "p",
+                error.name === "AbortError"
+                    ? "Request timed out. Please try again."
+                    : "Unable to display meal plan: " + error.message,
+                "error"
+            ));
+            statusDiv.textContent = "";
+        } finally {
+            clearTimeout(timeout);
+            generateButton.disabled = false;
+            generateButton.textContent = "Generate My AI Meal Plan";
+        }
+    });
+</script>
+
+</body>
+</html>

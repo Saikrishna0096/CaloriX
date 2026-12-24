@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CaloriX | AI Diet Planner</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f8faf8;
+            color: #17251d;
+        }
+
+        nav {
+            height: 78px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 8%;
+            background: white;
+            border-bottom: 1px solid #e8eee9;
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: #16834a;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: #526158;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .nav-links a:hover {
+            color: #16834a;
+        }
+
+        .nav-button {
+            background: #16834a;
+            color: white !important;
+            padding: 12px 20px;
+            border-radius: 9px;
+        }
+
+        .hero {
+            min-height: 570px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 75px 8%;
+            gap: 50px;
+        }
+
+        .hero-content {
+            max-width: 580px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #e4f5e9;
+            color: #16834a;
+            padding: 9px 15px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 25px;
+        }
+
+        h1 {
+            font-size: clamp(40px, 5vw, 62px);
+            line-height: 1.13;
+            letter-spacing: -2px;
+            margin-bottom: 22px;
+        }
+
+        h1 span {
+            color: #16834a;
+        }
+
+        .hero-content p {
+            color: #718077;
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 30px;
+        }
+
+        .primary-button {
+            display: inline-block;
+            background: #16834a;
+            color: white;
+            padding: 16px 25px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: 700;
+            transition: 0.2s;
+        }
+
+        .primary-button:hover {
+            background: #106b3b;
+            transform: translateY(-2px);
+        }
+
+        .hero-image {
+            width: 43%;
+            max-width: 480px;
+            height: 390px;
+            object-fit: cover;
+            border-radius: 25px;
+            box-shadow: 0 20px 50px #173d251c;
+        }
+
+        .features {
+            padding: 75px 8%;
+            background: white;
+            text-align: center;
+        }
+
+        .section-title {
+            font-size: 34px;
+            margin-bottom: 12px;
+        }
+
+        .section-description {
+            color: #718077;
+            margin-bottom: 45px;
+            line-height: 1.7;
+        }
+
+        .feature-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            text-align: left;
+        }
+
+        .feature-card {
+            padding: 30px;
+            border: 1px solid #e8eee9;
+            border-radius: 16px;
+            background: #fbfdfb;
+        }
+
+        .feature-icon {
+            font-size: 30px;
+            margin-bottom: 20px;
+        }
+
+        .feature-card h3 {
+            margin-bottom: 12px;
+            font-size: 18px;
+        }
+
+        .feature-card p {
+            color: #718077;
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        .cta {
+            text-align: center;
+            padding: 75px 20px;
+            background: #eaf6ed;
+        }
+
+        .cta h2 {
+            font-size: 32px;
+            margin-bottom: 15px;
+        }
+
+        .cta p {
+            color: #64736a;
+            margin-bottom: 25px;
+        }
+
+        /* Health Disclaimer Section */
+        .disclaimer {
+            padding: 45px 8%;
+            background: #f8faf8;
+        }
+
+        .disclaimer-box {
+            max-width: 1100px;
+            margin: auto;
+            padding: 28px 32px;
+            background: white;
+            border: 1px solid #e5ebe6;
+            border-left: 4px solid #16834a;
+            border-radius: 12px;
+        }
+
+        .disclaimer-heading {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .disclaimer-heading span {
+            font-size: 23px;
+        }
+
+        .disclaimer-heading h3 {
+            font-size: 18px;
+            color: #24382c;
+        }
+
+        .disclaimer-box p {
+            color: #718077;
+            font-size: 13px;
+            line-height: 1.9;
+            margin-bottom: 10px;
+        }
+
+        .disclaimer-box p:last-child {
+            margin-bottom: 0;
+        }
+
+        footer {
+            padding: 25px;
+            text-align: center;
+            color: #87938b;
+            font-size: 13px;
+            background: white;
+            border-top: 1px solid #e8eee9;
+        }
+
+        @media (max-width: 768px) {
+
+            nav {
+                padding: 0 5%;
+            }
+
+            .nav-links {
+                gap: 12px;
+            }
+
+            .nav-links a {
+                font-size: 12px;
+            }
+
+            .nav-links a:first-child {
+                display: none;
+            }
+
+            .hero {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 55px 6%;
+            }
+
+            .hero-image {
+                width: 100%;
+                height: 280px;
+            }
+
+            .feature-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .features {
+                padding: 60px 6%;
+            }
+
+            .disclaimer {
+                padding: 35px 6%;
+            }
+
+            .disclaimer-box {
+                padding: 22px;
+            }
+
+            .disclaimer-heading h3 {
+                font-size: 16px;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<nav>
+
+    <div class="logo">CaloriX.</div>
+
+    <div class="nav-links">
+        <a href="#home">Home</a>
+        <a href="#features">Features</a>
+        <a href="#about">About</a>
+        <a href="calculator.html" class="nav-button">Get Started</a>
+    </div>
+
+</nav>
+
+
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <div class="tag">YOUR PERSONAL AI NUTRITION PARTNER</div>
+
+        <h1>
+            Eat Smart.<br>
+            Live <span>Healthy.</span><br>
+            Stay Strong.
+        </h1>
+
+        <p>
+            Discover your daily nutrition needs and create
+            personalized diet plans with the power of AI.
+            Your fitness journey starts with the right nutrition.
+        </p>
+
+        <a href="calculator.html" class="primary-button">
+            Calculate My Nutrition →
+        </a>
+
+    </div>
+
+    <img
+            class="hero-image"
+            src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=1000"
+            alt="Healthy nutritious food"
+    >
+
+</section>
+
+
+<section class="features" id="features">
+
+    <h2 class="section-title">Everything You Need</h2>
+
+    <p class="section-description">
+        Simple tools to understand your body and improve your nutrition.
+    </p>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon">🔥</div>
+
+            <h3>Calorie Calculator</h3>
+
+            <p>
+                Calculate your daily calorie requirements
+                based on your body details and activity level.
+            </p>
+        </div>
+
+
+        <div class="feature-card">
+            <div class="feature-icon">💪</div>
+
+            <h3>Macro Calculator</h3>
+
+            <p>
+                Understand your daily protein, carbohydrate
+                and fat requirements.
+            </p>
+        </div>
+
+
+        <div class="feature-card">
+            <div class="feature-icon">🤖</div>
+
+            <h3>AI Diet Planner</h3>
+
+            <p>
+                Generate personalized meal plans according
+                to your fitness goals and food preferences.
+            </p>
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="cta" id="calculator">
+
+    <h2>Ready to Transform Your Nutrition?</h2>
+
+    <p>
+        Your personalized nutrition journey starts here.
+    </p>
+
+    <a href="calculator.html" class="primary-button">
+        Start Calculating →
+    </a>
+
+</section>
+
+
+<!-- Important Health Disclaimer -->
+<section class="disclaimer">
+
+    <div class="disclaimer-box">
+
+        <div class="disclaimer-heading">
+            <span>🛡️</span>
+            <h3>Important Health Disclaimer</h3>
+        </div>
+
+        <p>
+            CaloriX provides estimated calorie requirements,
+            nutritional information, and AI-generated meal plans
+            for general informational and educational purposes only.
+        </p>
+
+        <p>
+            The results are estimates and may not accurately reflect
+            your individual nutritional needs. They are not intended
+            to diagnose, treat, cure, or prevent any medical condition.
+        </p>
+
+        <p>
+            CaloriX is not a substitute for professional medical advice
+            or guidance from a qualified dietitian or healthcare professional.
+        </p>
+
+        <p>
+            If you have a medical condition, food allergy, or special
+            dietary requirement, consult a qualified healthcare
+            professional before following a meal plan.
+        </p>
+
+    </div>
+
+</section>
+
+
+<footer id="about">
+
+    © 2026 CaloriX. Eat Smart. Live Better.
+
+</footer>
+
+</body>
+</html>
